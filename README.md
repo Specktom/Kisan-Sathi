@@ -45,8 +45,9 @@ _Requirements: Python 3 and the libraries listed in `requirements.txt`._
 
 | Data | Where it came from |
 |---|---|
-| Weather forecast | _Name of source and link here_ |
-| Crop needs (temperature and rain) | _Name of source and link here_ |
+| Weather forecast | |Claude with web search |
+| Crop needs (temperature and rain) | Assumptions made using google |
+| 
 
 ## Tools and AI used
 
