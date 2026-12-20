@@ -6,7 +6,7 @@
 
 | Role | Name |
 |---|---|
-| Leader | Kritgya Thapa |
+| Leader | Kritagya Thapa |
 | Researcher | Abhijit Thapa |
 | Coder | Neil Niraj Ghimire |
 | Presenter | Adhyan Singh Bam |
