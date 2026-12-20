@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KrishiSathi – Water-or-wait advice and leaf disease check</title>
+<meta name="claude:search" content="KrishiSathi is a farming helper prototype. Farmers share their location and pick a plant; the app checks the local rain forecast to get a water-or-wait answer, then upload a leaf photo to get a likely disease with a confidence score. The two results are combined into one plan. Green and marigold field-inspired design; hackathon demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap">
+<style>
+:root{--bg:#eef2ea;--card:#fbfcf9;--ink:#14231a;--mute:#56665a;--line:#cdd8c8;--green:#1f4d2b;--gold:#e8a317;--rain:#2c6e9b;--bad:#a63d2a;--ong:#f3f7ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#16251b;--ink:#e6efe2;--mute:#9db0a0;--line:#2b4031;--green:#7fc48a;--gold:#f0b73a;--rain:#6fb4e0;--bad:#e8806c;--ong:#0f1a13}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#16251b;--ink:#e6efe2;--mute:#9db0a0;--line:#2b4031;--green:#7fc48a;--gold:#f0b73a;--rain:#6fb4e0;--bad:#e8806c;--ong:#0f1a13}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Mukta,system-ui,sans-serif}
+h1,h2,h3{font-family:"Yatra One",Mukta,serif;font-weight:400;line-height:1.25;margin:0 0 .4em}
+h1{font-size:clamp(2rem,6vw,3.4rem)}h2{font-size:1.7rem}h3{font-size:1.2rem}
+.wrap{max-width:1020px;margin:0 auto;padding:0 18px}
+header{border-bottom:2px solid var(--green);padding:14px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-family:"Yatra One",serif;font-size:1.5rem;color:var(--green)}
+nav a{color:var(--ink);margin-left:16px;text-decoration:none;font-weight:600;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--gold);outline:none}
+.hero{padding:34px 0 20px}
+.hero p.lead{max-width:60ch;color:var(--mute);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;border-top:5px solid var(--green)}
+.card.leaf{border-top-color:var(--gold)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select{width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%;accent-color:var(--rain)}
+button{font:inherit;font-weight:700;padding:11px 18px;border:0;border-radius:4px;background:var(--green);color:var(--ong);cursor:pointer;margin-top:14px}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line);margin-left:6px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.days{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:8px}
+.days div{flex:1;background:var(--rain);min-height:3px;border-radius:2px 2px 0 0;position:relative}
+.days span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.7rem;color:var(--mute)}
+.result{margin-top:30px;padding:14px;border-radius:4px;border-left:6px solid var(--green);background:var(--bg)}
+.result.wait{border-left-color:var(--rain)}.result.warn{border-left-color:var(--bad)}
+.big{font-family:"Yatra One",serif;font-size:1.4rem}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--gold)}
+.drop{border:2px dashed var(--line);padding:22px;text-align:center;border-radius:6px;cursor:pointer;color:var(--mute)}
+.drop:hover,.drop:focus-within{border-color:var(--gold)}
+canvas{max-width:100%;border-radius:4px;margin-top:10px}
+.plan{margin-top:20px;padding:20px;border:2px solid var(--green);border-radius:6px;background:var(--card)}
+.small{font-size:.88rem;color:var(--mute)}
+section{padding:34px 0}
+ol.steps{padding-left:1.2em}ol.steps li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mute);font-size:.9rem}
+.tag{display:inline-block;background:var(--gold);color:#14231a;padding:1px 8px;border-radius:3px;font-size:.8rem;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="logo">KrishiSathi</span>
+<nav><a href="#demo">Prototype</a><a href="#how">How it works</a><a href="#tech">Technology</a></nav></div></header>
+
+<main class="wrap">
+<div class="hero">
+<h1>Water or wait?<br>Your location and plant decide.</h1>
+<p class="lead">Share your location, pick your plant, and the app checks the rain forecast for your area and tells you whether to irrigate this week. Then upload a leaf photo to check for disease. Both answers merge into one plan.</p>
+<p class="small"><span class="tag">Hackathon prototype</span> The advice is guidance only.</p>
+</div>
+
+<section id="demo" style="padding-top:10px">
+<div class="grid">
+<div class="card">
+<h2>1. Location and plant</h2>
+<button id="geo" type="button" style="margin-top:4px">Use my location</button>
+<div id="geoMsg" class="small" aria-live="polite">Your coordinates stay in your browser. Only the town name is used to look up the forecast.</div>
+<label for="place">Nearest town</label>
+<select id="place"></select>
+<input id="other" type="text" placeholder="Type your town or district" hidden style="width:100%;padding:10px;margin-top:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit">
+<label for="crop">Plant</label>
+<select id="crop"><option value="rice">Rice</option><option value="maize">Maize</option><option value="wheat">Wheat</option><option value="tomato" selected>Tomato</option><option value="potato">Potato</option></select>
+<label for="soil">Soil type</label>
+<select id="soil"><option value="sand">Sandy</option><option value="loam" selected>Loam</option><option value="clay">Clay</option></select>
+<button id="go1" type="button">Check forecast and advise</button>
+<div id="out1" class="result" aria-live="polite">Pick a town and plant, then press the button.</div>
+<div id="fc" hidden>
+<div class="days" id="days" aria-hidden="true"></div><div style="height:22px"></div>
+<div class="small" id="fcNote"></div><div class="small" id="fcSrc"></div></div>
+<details id="manual" hidden><summary class="small">Forecast unavailable? Enter rain yourself</summary>
+<label for="rain">Total rain this week: <b id="rv">20</b> mm</label>
+<input type="range" id="rain" min="0" max="150" value="20"><button id="go2" type="button">Use this rain</button></details>
+</div>
+
+<div class="card leaf">
+<h2>2. Leaf disease check</h2>
+<label class="drop" for="file" style="display:block;font-weight:400">Drop a leaf photo here or choose one
+<input type="file" id="file" accept="image/*" style="display:block;margin:8px auto 0"></label>
+<canvas id="cv" width="320" height="220" hidden></canvas>
+<div id="out2" class="result" style="margin-top:14px" aria-live="polite">Upload a photo to start.</div>
+<p class="small">Demo mode: this result is a guess from the leaf’s colors, not a trained model. The real model is described under “Technology” below.</p>
+</div>
+</div>
+
+<div class="plan" id="plan" aria-live="polite"><h3>3. Combined action plan</h3><div id="planTxt" class="small">Complete both checks and one plan appears here.</div></div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Locate:</b> the browser gives coordinates, and the app maps them to the nearest town on its list. You can pick a town or type one instead.</li>
+<li><b>Forecast:</b> Claude searches the web for the 7-day rain forecast for that town and returns daily millimetres.</li>
+<li><b>Irrigation rule:</b> the plant’s weekly water need is adjusted for soil, then the effective rain is subtracted.</li>
+<li><b>Leaf photo:</b> a small image model returns a disease name and a confidence score.</li>
+<li><b>Merged advice:</b> for example, if a fungal disease is found and rain is coming, wait to spray and water only at the roots.</li>
+</ol>
+</section>
+
+<section id="tech">
+<h2>Technology for the full version</h2>
+<div class="scroll"><table>
+<tr><th>Part</th><th>In the prototype</th><th>In the full version</th></tr>
+<tr><td>Rain</td><td>Web-searched forecast by town, with a manual fallback</td><td>A weather API such as Open-Meteo called with exact coordinates</td></tr>
+<tr><td>Irrigation</td><td>Simple rule (crop need × soil factor − effective rain)</td><td>Rules tuned with local agriculture office data; SMS alerts</td></tr>
+<tr><td>Disease detection</td><td>Color-based demo guess</td><td>MobileNetV2 transfer learning on the PlantVillage dataset, exported to TensorFlow Lite so it runs offline on a phone</td></tr>
+<tr><td>Language</td><td>English</td><td>Nepali, voice advice (text-to-speech), and regional languages</td></tr>
+</table></div>
+<p class="small">Caution: forecast figures found by web search can be approximate. Models trained on PlantVillage do well on clean lab photos and worse on real field photos. Confirm results with an agriculture technician.</p>
+</section>
+</main>
+<footer><div class="wrap">KrishiSathi, a hackathon prototype. Advice is guidance only; check with a local agriculture technician before big decisions.</div></footer>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var NEED={rice:50,maize:30,wheat:25,tomato:35,potato:28};
+var SOIL={sand:1.2,loam:1,clay:.85};
+var CROPN={rice:"Rice",maize:"Maize",wheat:"Wheat",tomato:"Tomato",potato:"Potato"};
+var TOWNS=[["Kathmandu",27.70,85.32],["Pokhara",28.21,83.99],["Biratnagar",26.45,87.28],["Birgunj",27.01,84.88],["Bharatpur",27.68,84.43],["Butwal",27.70,83.45],["Nepalgunj",28.05,81.62],["Dhangadhi",28.69,80.60],["Janakpur",26.73,85.93],["Hetauda",27.43,85.03],["Surkhet",28.60,81.63],["Jumla",29.27,82.18],["Dhankuta",26.98,87.34],["Ilam",26.91,87.93]];
+var state={water:null,disease:null};
+var sel=$("place");
+TOWNS.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent=t[0];sel.appendChild(o)});
+var oo=document.createElement("option");oo.value="other";oo.textContent="Other (type below)";sel.appendChild(oo);
+sel.addEventListener("change",function(){$("other").hidden=sel.value!=="other"});
+function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))}
+$("geo").addEventListener("click",function(){
+var m=$("geoMsg");if(!navigator.geolocation){m.textContent="This browser can’t share location. Pick your town from the list.";return}
+m.textContent="Asking for your location…";
+navigator.geolocation.getCurrentPosition(function(p){var best=0,bd=1e9;
+TOWNS.forEach(function(t,i){var d=km(p.coords.latitude,p.coords.longitude,t[1],t[2]);if(d<bd){bd=d;best=i}});
+if(bd>150){sel.value="other";$("other").hidden=false;m.textContent="You seem far from the listed towns. Type your town below."}
+else{sel.value=best;$("other").hidden=true;m.textContent="Nearest town: "+TOWNS[best][0]+" (about "+Math.round(bd)+" km away). Change it if that’s wrong."}},
+function(){m.textContent="Location is blocked or unavailable here. Pick your town from the list."},{timeout:10000});
+});
+function drawBars(d){$("fc").hidden=false;var box=$("days");box.textContent="";var m=Math.max.apply(null,d.map(function(x){return x.mm}).concat([10]));
+d.forEach(function(x){var e=document.createElement("div");e.style.height=(x.mm/m*100)+"%";e.title=x.mm+" mm";var s=document.createElement("span");s.textContent=x.label+" "+x.mm;e.appendChild(s);box.appendChild(e)})}
+async function getForecast(place){
+if(!(window.claude&&claude.use))throw {code:"unavailable"};
+var sample=await claude.use("sample");if(!sample)throw {code:"unavailable"};
+var lim={};try{lim=await sample.limits()}catch(e){}
+var q="Today is "+new Date().toDateString()+". Find the daily rainfall forecast in millimetres for the next 7 days for "+place+", Nepal. If only rain probability is given, estimate mm and say so in note. Reply with ONLY JSON: {\"days\":[{\"label\":\"3-letter weekday\",\"mm\":number} x7],\"note\":\"one short sentence on the weather\",\"sources\":[{\"title\":\"\",\"url\":\"https://...\"}]}";
+return await sample.json(q,{webSearch:!!lim.webSearch,modelTier:"default"})}
+function setRain(days,note,src){
+var d=days.slice(0,7).map(function(x,i){var mm=Math.max(0,Math.min(300,Math.round(+x.mm||0)));return {label:String(x.label||"Day "+(i+1)).slice(0,5),mm:mm}});
+if(!d.length)throw {code:"empty"};drawBars(d);
+$("fcNote").textContent=note||"";var s=$("fcSrc");s.textContent="";
+(src||[]).slice(0,3).forEach(function(x){if(x&&/^https:\/\//.test(x.url||"")){var a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener";a.textContent=(x.title||x.url).slice(0,60);s.appendChild(a);s.appendChild(document.createTextNode("  "))}});
+advise(d)}
+function advise(d){
+var crop=$("crop").value,soil=$("soil").value,rain=d.reduce(function(a,x){return a+x.mm},0),peak=Math.max.apply(null,d.map(function(x){return x.mm}));
+var need=NEED[crop]*SOIL[soil],eff=rain*.8,deficit=Math.round(need-eff),cls="",head,why;
+if(peak>=25){cls="wait";head="Wait: heavy rain is coming";why="About "+peak+" mm is expected in a single day. Watering now would be wasted and could leave water standing in the field."}
+else if(deficit<=5){cls="wait";head=rain<5?"Little water needed, but rain is minimal":"Skip irrigation and wait";if(rain<5){cls="";head="Irrigate this week";why=CROPN[crop]+" needs about "+Math.round(need)+" mm a week and almost no rain is forecast, so add roughly "+Math.round(need)+" mm."}else why="The coming rain (about "+Math.round(eff)+" mm effective) covers this week’s need."}
+else{head="Irrigate this week";why=CROPN[crop]+" needs about "+Math.round(need)+" mm a week in this soil. Rain supplies only about "+Math.round(eff)+" mm, so add roughly "+deficit+" mm."+(soil==="sand"?" Sandy soil loses water quickly, so split it into 2–3 rounds.":"")}
+$("out1").className="result "+cls;
+$("out1").innerHTML='<div class="big">'+head+'</div><div>'+why+'</div><div class="small">Forecast total '+rain+' mm. Water need ≈ '+Math.round(need)+' mm, effective rain ≈ '+Math.round(eff)+' mm</div>';
+state.water={cls:cls,rain:rain,peak:peak,deficit:Math.max(deficit,5)};merge()}
+$("go1").addEventListener("click",async function(){
+var place=sel.value==="other"?$("other").value.trim():TOWNS[+sel.value][0];
+if(!place){$("out1").textContent="Type your town first.";return}
+var btn=$("go1");btn.disabled=true;$("out1").className="result";$("out1").textContent="Looking up the forecast for "+place+"…";
+try{var r=await getForecast(place);setRain(r.days||[],r.note,r.sources);$("manual").hidden=true}
+catch(e){$("out1").className="result warn";
+$("out1").textContent=(e&&e.code==="not_granted")?"Forecast lookup needs your permission. Allow it, or enter rain yourself below.":"Couldn’t get a forecast just now. Enter this week’s rain yourself below.";
+$("manual").hidden=false;$("manual").open=true}
+btn.disabled=false});
+$("rain").addEventListener("input",function(){$("rv").textContent=$("rain").value});
+$("go2").addEventListener("click",function(){var t=+$("rain").value,w=[.05,.1,.25,.1,.2,.2,.1],n=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var d=w.map(function(x,i){return {label:n[i],mm:Math.round(t*x)}});$("fcNote").textContent="Manual rain entry.";$("fcSrc").textContent="";drawBars(d);advise(d)});
+
+var DIS=[
+{n:"Healthy leaf",en:"Healthy",f:0,tip:"No disease spotted. Keep checking regularly."},
+{n:"Early blight",en:"Early blight",f:1,tip:"Remove affected leaves. Avoid overhead watering, and use a fungicide recommended by an agriculture technician."},
+{n:"Late blight",en:"Late blight",f:1,tip:"Remove affected plants right away, since it spreads fast in cool, damp weather. Tell your nearest agriculture office."}];
+function classify(img){
+var c=$("cv");c.hidden=false;var x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
+var p=x.getImageData(0,0,c.width,c.height).data,g=0,b=0,t=0;
+for(var i=0;i<p.length;i+=16){var r=p[i],gg=p[i+1],bl=p[i+2];if(gg>r&&gg>bl&&gg>50)g++;else if(r>gg&&r>bl&&r>60&&gg>30&&bl<gg)b++;t++}
+var bf=b/t,gf=g/t,k,conf;
+if(bf<.06){k=0;conf=70+Math.min(25,gf*30)}else if(bf<.2){k=1;conf=55+bf*100}else{k=2;conf=52+bf*80}
+return {d:DIS[k],conf:Math.min(Math.round(conf),96)}}
+$("file").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;
+var img=new Image();img.onload=function(){var r=classify(img);state.disease=r;
+$("out2").className="result "+(r.d.f?"warn":"");
+$("out2").innerHTML='<div class="big">'+r.d.n+'</div><div>Confidence: <b>'+r.conf+'%</b></div><div class="bar"><i style="width:'+r.conf+'%"></i></div><div>'+r.d.tip+'</div>';merge()};
+img.onerror=function(){$("out2").textContent="Could not open that photo. Try a JPG or PNG image."};
+img.src=URL.createObjectURL(f)});
+function merge(){
+if(!state.water||!state.disease){$("planTxt").textContent=!state.water?"First get the water advice.":"Now upload a leaf photo.";return}
+var w=state.water,d=state.disease.d,L=[];
+if(w.cls==="wait")L.push("Irrigation: wait this week.");else L.push("Irrigation: apply about "+w.deficit+" mm.");
+if(d.f){
+L.push("Disease: likely "+d.en+" ("+state.disease.conf+"% confidence). "+d.tip);
+if(w.rain>=20)L.push("Rain and disease together: damp weather helps fungus spread. Wait for a dry window before spraying, because rain washes the spray off.");
+if(w.cls!=="wait")L.push("Water early in the morning, at the roots only, and keep the leaves dry.")}
+else L.push("The leaf looks healthy, so just follow the irrigation plan.");
+$("planTxt").innerHTML="<ul style='margin:6px 0;padding-left:1.2em;color:var(--ink);font-size:1rem'><li>"+L.join("</li><li>")+"</li></ul>"}
+</script>
+</body>
+</html>
