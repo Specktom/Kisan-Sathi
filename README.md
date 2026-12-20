@@ -56,5 +56,4 @@ _Requirements: Python 3 and the libraries listed in `requirements.txt`._
 
 ## Notes
 
-- No passwords or API keys are stored in this repo.
 - Built during the Himalayan White House Pre-Hackathon.
