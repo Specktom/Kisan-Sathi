@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>पानी दिने कि पर्खने?</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
+<title>Water or wait?</title>
 <style>
   :root {
     --bg: #eaf0e4;
@@ -20,10 +19,10 @@
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: "Noto Sans Devanagari", "Mangal", "Kokila", sans-serif;
-    line-height: 1.7;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
   }
-  main { max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  main { position: relative; z-index: 1; max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
   h1 { font-size: 2rem; font-weight: 800; margin: 0 0 .25rem; color: var(--soil); }
   .lead { margin: 0 0 1.5rem; }
   fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; }
@@ -35,7 +34,7 @@
   }
   .soil:has(input:checked) { border-color: var(--soil); background: #f1e8dc; }
   .soil:has(input:focus-visible) { outline: 3px solid var(--rain); outline-offset: 2px; }
-  .soil input { margin-top: .5rem; accent-color: var(--soil); }
+  .soil input { margin-top: .4rem; accent-color: var(--soil); }
   .soil small { display: block; opacity: .8; }
   .rain-row { display: flex; align-items: center; gap: 1rem; }
   input[type=range] { flex: 1; accent-color: var(--rain); }
@@ -59,36 +58,68 @@
   .water { border-color: var(--rain); }
   .water h2 { color: var(--rain); }
   .tip { font-size: .95rem; opacity: .85; }
+
+  /* Falling leaves: a fixed layer behind the content, never blocks clicks */
+  #leaves {
+    position: fixed; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none;
+  }
+  .leaf {
+    position: absolute; top: -12vh; left: var(--x);
+    width: var(--size); height: var(--size);
+    opacity: var(--o);
+    animation: fall var(--dur) linear var(--delay) infinite;
+    will-change: transform;
+  }
+  .leaf svg {
+    display: block; width: 100%; height: 100%;
+    fill: var(--c);
+    animation: sway var(--sway) ease-in-out var(--delay) infinite alternate;
+    will-change: transform;
+  }
+  @keyframes fall {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(var(--drift), 125vh, 0); }
+  }
+  @keyframes sway {
+    from { transform: translateX(-1.6rem) rotate(calc(var(--spin) * -1)); }
+    to   { transform: translateX(1.6rem)  rotate(var(--spin)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #leaves { display: none; }
+  }
 </style>
 </head>
 <body>
+<div id="leaves" aria-hidden="true"></div>
+
 <main>
-  <h1>पानी दिने कि पर्खने?</h1>
-  <p class="lead">माटोको किसिम र यो हप्ताको वर्षाको अनुमान भर्नुहोस्। सल्लाह तुरुन्तै आउँछ।</p>
+  <h1>Water or wait?</h1>
+  <p class="lead">Choose your soil type and this week's rain forecast. The advice appears instantly.</p>
 
   <fieldset>
-    <legend>माटोको किसिम</legend>
+    <legend>Soil type</legend>
     <label class="soil">
       <input type="radio" name="soil" value="sandy">
-      <span>बलौटे माटो<small>पानी चाँडै बगेर जान्छ</small></span>
+      <span>Sandy soil<small>Water drains away quickly</small></span>
     </label>
     <label class="soil">
       <input type="radio" name="soil" value="loam" checked>
-      <span>दोमट माटो<small>मध्यम मात्रामा पानी थाम्छ</small></span>
+      <span>Loamy soil<small>Holds a moderate amount of water</small></span>
     </label>
     <label class="soil">
       <input type="radio" name="soil" value="clay">
-      <span>चिम्टाइलो माटो<small>पानी धेरै बेर अड्छ</small></span>
+      <span>Clay soil<small>Water stays for a long time</small></span>
     </label>
   </fieldset>
 
-  <label class="field" for="rain">आगामी ७ दिनको अनुमानित वर्षा (मि.मि.)</label>
+  <label class="field" for="rain">Expected rain over the next 7 days (mm)</label>
   <div class="rain-row">
-    <input type="range" id="slider" min="0" max="150" step="1" value="10" aria-label="वर्षा मि.मि.">
+    <input type="range" id="slider" min="0" max="150" step="1" value="10" aria-label="Rain in mm">
     <input type="number" id="rain" min="0" max="500" value="10">
   </div>
 
-  <button id="go" type="button">सल्लाह हेर्नुहोस्</button>
+  <button id="go" type="button">See advice</button>
 
   <div id="result" aria-live="polite"></div>
 </main>
@@ -96,16 +127,13 @@
 <script>
   // Rain (mm per week) that is enough to skip watering, and normal waterings per week if it is dry
   var SOIL = {
-    sandy: { name: "बलौटे माटो",     enough: 40, times: 3,
-             tip: "बलौटे माटोमा पानी थोरै-थोरै गरेर धेरै पटक दिनुहोस्, नत्र पानी तल बगेर जान्छ।" },
-    loam:  { name: "दोमट माटो",      enough: 30, times: 2,
-             tip: "दोमट माटोमा हप्तामा दुई पटक राम्ररी भिज्ने गरी पानी दिनुहोस्।" },
-    clay:  { name: "चिम्टाइलो माटो", enough: 20, times: 1,
-             tip: "चिम्टाइलो माटोमा पानी बग्न नदिई एकै पटक बिस्तारै दिनुहोस्, धेरै पानी जम्न दिनु हुँदैन।" }
+    sandy: { name: "sandy soil", enough: 40, times: 3,
+             tip: "In sandy soil, water in small amounts and more often, or the water will drain straight through." },
+    loam:  { name: "loamy soil", enough: 30, times: 2,
+             tip: "In loamy soil, water twice a week and soak it thoroughly." },
+    clay:  { name: "clay soil",  enough: 20, times: 1,
+             tip: "In clay soil, water slowly in one go without letting it run off. Don't let water pool." }
   };
-
-  var np = "०१२३४५६७८९";
-  function n(x) { return String(x).replace(/[0-9]/g, function (d) { return np[d]; }); }
 
   var slider = document.getElementById("slider");
   var rain = document.getElementById("rain");
@@ -120,15 +148,15 @@
     var html;
 
     if (ratio >= 1) {
-      html = '<div class="verdict skip"><h2>यो हप्ता पानी नदिनुहोस्, पर्खनुहोस्</h2>' +
-        '<p>' + n(mm) + ' मि.मि. वर्षा आउने अनुमान छ। ' + s.name + 'का लागि हप्ताभरि ' + n(s.enough) + ' मि.मि. पुग्छ।</p>' +
-        '<p class="tip">वर्षापछि माटो छाम्नुहोस्। माथिको २ इन्च सुक्खा भए मात्र पानी दिनुहोस्।</p></div>';
+      html = '<div class="verdict skip"><h2>Skip watering this week and wait</h2>' +
+        '<p>' + mm + ' mm of rain is expected. For ' + s.name + ', ' + s.enough + ' mm over the week is enough.</p>' +
+        '<p class="tip">After the rain, check the soil. Water only if the top 2 inches are dry.</p></div>';
     } else {
       var times = ratio < 0.3 ? s.times : 1;
-      var how = times === 1 ? "एक पटक" : n(times) + " पटक";
-      html = '<div class="verdict water"><h2>यो हप्ता पानी दिनुहोस्</h2>' +
-        '<p>' + (mm === 0 ? 'वर्षा आउने अनुमान छैन।' : 'वर्षा ' + n(mm) + ' मि.मि. मात्र आउने अनुमान छ, ' + s.name + 'लाई चाहिने ' + n(s.enough) + ' मि.मि. भन्दा कम।') + '</p>' +
-        '<p>यो हप्ता ' + how + ' पानी दिनुहोस्।</p>' +
+      var how = times === 1 ? "once" : times === 2 ? "twice" : times + " times";
+      html = '<div class="verdict water"><h2>Water this week</h2>' +
+        '<p>' + (mm === 0 ? 'No rain is expected.' : 'Only ' + mm + ' mm of rain is expected, less than the ' + s.enough + ' mm that ' + s.name + ' needs.') + '</p>' +
+        '<p>Water ' + how + ' this week.</p>' +
         '<p class="tip">' + s.tip + '</p></div>';
     }
     document.getElementById("result").innerHTML = html;
@@ -136,6 +164,35 @@
 
   document.getElementById("go").addEventListener("click", advise);
   advise();
+
+  // Falling leaves: few, slow and faint so they stay in the background
+  (function () {
+    var box = document.getElementById("leaves");
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var SHAPE = '<svg viewBox="0 0 24 24"><path d="M12 1C5.5 6 4 13 12 23c8-10 6.500-17 0-22z"/>' +
+                '<path d="M12 23V9" stroke="rgba(255,255,255,.45)" stroke-width="1" fill="none"/></svg>';
+    var COLORS = ["#2f6b3a", "#4f8a45", "#7aa24f", "#6b4a2f", "#a8893d"];
+    var count = window.innerWidth < 600 ? 7 : 12;
+
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    for (var i = 0; i < count; i++) {
+      var d = document.createElement("div");
+      d.className = "leaf";
+      d.style.setProperty("--x", rnd(0, 96).toFixed(1) + "vw");
+      d.style.setProperty("--size", rnd(14, 28).toFixed(0) + "px");
+      d.style.setProperty("--o", rnd(0.16, 0.32).toFixed(2));
+      d.style.setProperty("--dur", rnd(22, 38).toFixed(1) + "s");
+      d.style.setProperty("--delay", (-rnd(0, 38)).toFixed(1) + "s");
+      d.style.setProperty("--sway", rnd(3.5, 6).toFixed(1) + "s");
+      d.style.setProperty("--spin", rnd(25, 60).toFixed(0) + "deg");
+      d.style.setProperty("--drift", rnd(-12, 18).toFixed(0) + "vw");
+      d.style.setProperty("--c", COLORS[Math.floor(Math.random() * COLORS.length)]);
+      d.innerHTML = SHAPE;
+      box.appendChild(d);
+    }
+  })();
 </script>
 </body>
 </html>
