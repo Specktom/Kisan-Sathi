@@ -14,10 +14,10 @@
 
 | Name | Role |
 |---|---|
-| _Your name_ | Leader |
-| _Your name_ | Researcher |
-| _Your name_ | Coder |
-| _Your name_ | Presenter |
+| _Kritagya Thapa_ | Leader |
+| _Abhijit Thapa_ | Researcher |
+| _Neil Niraj Ghimire_ | Coder |
+| _Adhyan Singh Bam_ | Presenter |
 
 ## Problem
 
@@ -50,9 +50,9 @@ _Requirements: Python 3 and the libraries listed in `requirements.txt`._
 
 ## Tools and AI used
 
-- **Language:** Python
-- **Libraries:** _list every library you use, e.g. pandas, scikit-learn_
-- **AI tools:** _name any AI tools you used, e.g. ChatGPT or Copilot_
+- **Language:** HTML
+- **Libraries:** _ _
+- **AI tools:** _Claude AI_
 
 ## Notes
 
