@@ -79,11 +79,11 @@ No installation is needed. An internet connection is required to load the foreca
 
 ## Tools used
 
-- HTML, CSS and JavaScript (single file, no libraries)
+- HTML, CSS and JavaScript 
 - Open-Meteo forecast and geocoding APIs
 - Browser Web Speech API (speech recognition and speech synthesis)
 - Google Fonts (Mukta, Yatra One)
-- AI tools: [name any AI tools used, for example ChatGPT, Copilot or Claude]
+- AI tools: Claude AI
 
 ## Limits and caution
 
