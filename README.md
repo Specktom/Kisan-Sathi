@@ -1,4 +1,4 @@
-# Team [Your Team Name]: KrishiSathi
+# Team Kishan : KrishiSathi
 
 **Farm advice from the weather forecast** · Himalayan White House Pre-Hackathon: AI for Climate Change (Theme: Farming)
 
