@@ -6,10 +6,10 @@
 
 | Role | Name |
 |---|---|
-| Leader | [name] |
-| Researcher | [name] |
-| Coder | [name] |
-| Presenter | [name] |
+| Leader | Kritgya Thapa |
+| Researcher | Abhijit Thapa |
+| Coder | Neil Niraj Ghimire |
+| Presenter | Adhyan Singh Bam |
 
 ## Problem
 
